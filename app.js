@@ -40,10 +40,22 @@ document.addEventListener('DOMContentLoaded', () => {
   const resetBtn = document.getElementById('resetBtn');
   const toast = document.getElementById('toast');
 
-  // State
+  // State (Sadece anlık oturumda RAM'de tutulur, hiçbir veritabanına veya hafızaya kaydedilmez)
   let tdItems = [];
   let compItems = [];
   let pendItems = [];
+
+  // ==========================================
+  // ESKİ KAYITLARI TEMİZLEME (VERİ KAYDI TUTULMAZ)
+  // ==========================================
+  function clearAnyStoredData() {
+    localStorage.removeItem('report_personnel_name');
+    localStorage.removeItem('report_td_items');
+    localStorage.removeItem('report_comp_items');
+    localStorage.removeItem('report_pend_items');
+    localStorage.removeItem('report_general_eval');
+    localStorage.removeItem('report_extra_note');
+  }
 
   // ==========================================
   // TEMA YÖNETİMİ
@@ -76,45 +88,6 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // ==========================================
-  // LOCALSTORAGE YÜKLEME VE KAYDETME
-  // ==========================================
-  function loadSavedData() {
-    const savedName = localStorage.getItem('report_personnel_name');
-    if (savedName) personnelNameInput.value = savedName;
-
-    try {
-      const savedTd = localStorage.getItem('report_td_items');
-      if (savedTd) tdItems = JSON.parse(savedTd);
-
-      const savedComp = localStorage.getItem('report_comp_items');
-      if (savedComp) compItems = JSON.parse(savedComp);
-
-      const savedPend = localStorage.getItem('report_pend_items');
-      if (savedPend) pendItems = JSON.parse(savedPend);
-
-      const savedEval = localStorage.getItem('report_general_eval');
-      if (savedEval) generalEvalInput.value = savedEval;
-
-      const savedNote = localStorage.getItem('report_extra_note');
-      if (savedNote) extraNoteInput.value = savedNote;
-    } catch (e) {
-      console.error('Veri yüklenirken hata:', e);
-    }
-
-    renderLists();
-    updateReport();
-  }
-
-  function persistData() {
-    localStorage.setItem('report_personnel_name', personnelNameInput.value);
-    localStorage.setItem('report_td_items', JSON.stringify(tdItems));
-    localStorage.setItem('report_comp_items', JSON.stringify(compItems));
-    localStorage.setItem('report_pend_items', JSON.stringify(pendItems));
-    localStorage.setItem('report_general_eval', generalEvalInput.value);
-    localStorage.setItem('report_extra_note', extraNoteInput.value);
-  }
-
-  // ==========================================
   // LİSTELERİ EKRANA ÇİZME (RENDER)
   // ==========================================
   function renderLists() {
@@ -132,7 +105,6 @@ document.addEventListener('DOMContentLoaded', () => {
       `;
       div.querySelector('.del-btn').addEventListener('click', () => {
         tdItems.splice(index, 1);
-        persistData();
         renderLists();
         updateReport();
       });
@@ -153,7 +125,6 @@ document.addEventListener('DOMContentLoaded', () => {
       `;
       div.querySelector('.del-btn').addEventListener('click', () => {
         compItems.splice(index, 1);
-        persistData();
         renderLists();
         updateReport();
       });
@@ -174,7 +145,6 @@ document.addEventListener('DOMContentLoaded', () => {
       `;
       div.querySelector('.del-btn').addEventListener('click', () => {
         pendItems.splice(index, 1);
-        persistData();
         renderLists();
         updateReport();
       });
@@ -266,7 +236,6 @@ document.addEventListener('DOMContentLoaded', () => {
     tdResult.value = '';
     tdCustomer.focus();
 
-    persistData();
     renderLists();
     updateReport();
   }
@@ -285,7 +254,6 @@ document.addEventListener('DOMContentLoaded', () => {
     compCustomer.value = '';
     compAction.focus();
 
-    persistData();
     renderLists();
     updateReport();
   }
@@ -306,7 +274,6 @@ document.addEventListener('DOMContentLoaded', () => {
     pendReason.value = '';
     pendAction.focus();
 
-    persistData();
     renderLists();
     updateReport();
   }
@@ -326,11 +293,11 @@ document.addEventListener('DOMContentLoaded', () => {
   addCompBtn.addEventListener('click', handleAddComp);
   addPendBtn.addEventListener('click', handleAddPend);
 
-  // Değişiklikleri dinleme
-  personnelNameInput.addEventListener('input', () => { persistData(); updateReport(); });
+  // Değişiklikleri dinleme (Anlık önizlemeyi günceller, hiçbir yere kaydetmez)
+  personnelNameInput.addEventListener('input', updateReport);
   reportDateInput.addEventListener('input', updateReport);
-  generalEvalInput.addEventListener('input', () => { persistData(); updateReport(); });
-  extraNoteInput.addEventListener('input', () => { persistData(); updateReport(); });
+  generalEvalInput.addEventListener('input', updateReport);
+  extraNoteInput.addEventListener('input', updateReport);
 
   // ==========================================
   // KOPYALAMA İŞLEMİ
@@ -375,16 +342,17 @@ document.addEventListener('DOMContentLoaded', () => {
   // FORMU SIFIRLAMA
   // ==========================================
   resetBtn.addEventListener('click', () => {
-    if (confirm('Bugünkü rapor listelerini temizlemek istediğinize emin misiniz? (İsminiz korunacaktır)')) {
+    if (confirm('Bugünkü girdiğiniz bilgileri temizlemek istediğinize emin misiniz?')) {
+      personnelNameInput.value = '';
+      initDate();
       tdItems = [];
       compItems = [];
       pendItems = [];
       generalEvalInput.value = '';
       extraNoteInput.value = '';
-      persistData();
       renderLists();
       updateReport();
-      showToast('Form başarıyla sıfırlandı.');
+      showToast('Form temizlendi.');
     }
   });
 
@@ -410,7 +378,9 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // Başlat
+  clearAnyStoredData();
   initTheme();
   initDate();
-  loadSavedData();
+  renderLists();
+  updateReport();
 });
