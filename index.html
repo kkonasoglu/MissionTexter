@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="black-red">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Günlük İş Raporu Oluşturucu</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="logo-area">
+        <div class="logo-icon">📋</div>
+        <div class="logo-text">
+          <h1>Günlük İş Raporu</h1>
+          <p class="subtitle">Soruları cevaplayın, hazır metni tek tıkla kopyalayın.</p>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <!-- Tema Seçici -->
+        <div class="theme-selector-wrapper">
+          <label for="themeSelect" class="theme-label">🎨 Tema:</label>
+          <select id="themeSelect" class="theme-dropdown">
+            <option value="black-red" selected>🔴 Siyah & Kırmızı (Varsayılan)</option>
+            <option value="cyber-blue">🔵 Siber Mavi</option>
+            <option value="emerald">🟢 Matrix Zümrüt</option>
+            <option value="neon-purple">🟣 Neon Mor</option>
+            <option value="discord">🎮 Discord Klasik</option>
+            <option value="pure-gold">🟡 Kehribar Altın</option>
+            <option value="clean-light">⚪ Sade Aydınlık</option>
+          </select>
+        </div>
+
+        <div class="header-buttons">
+          <a href="#previewSection" class="btn btn-secondary mobile-only-btn" title="Raporu Gör">📄 Çıktıyı Gör</a>
+          <button id="resetBtn" class="btn btn-secondary" title="Bugünkü formu temizle">🔄 Sıfırla</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-layout">
+      <!-- SOL TARAF: FORM VE SORULAR -->
+      <section class="form-section">
+        <!-- Temel Bilgiler -->
+        <div class="card basic-info-card">
+          <div class="card-header">
+            <div class="header-icon">👤</div>
+            <div>
+              <h3>Temel Bilgiler</h3>
+              <p class="card-desc">İsminiz hafızaya alınır, her gün otomatik hazır gelir.</p>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="form-group">
+              <label for="personnelName">Personel Adı Soyadı</label>
+              <input type="text" id="personnelName" placeholder="Örn: Efe Berkay" autocomplete="name">
+              <span class="hint">Tarayıcıya kaydedilir, bir kez yazmanız yeterlidir.</span>
+            </div>
+            <div class="form-group">
+              <label for="reportDate">Rapor Tarihi</label>
+              <input type="text" id="reportDate" placeholder="GG.AA.YYYY">
+              <span class="hint">Varsayılan olarak bugünün tarihi seçilidir.</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 1. Teknik Destek Verilenler -->
+        <div class="card question-card">
+          <div class="card-header">
+            <div class="badge">1</div>
+            <div>
+              <h3>Teknik Destek Verilenler</h3>
+              <p class="card-desc">Destek verdiğiniz müşterileri ekleyin (Boşsa raporda "Yok" yazar)</p>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="form-group">
+              <label for="tdCustomer">Müşteri / Firma</label>
+              <input type="text" id="tdCustomer" placeholder="Firma veya müşteri adı">
+            </div>
+            <div class="form-group">
+              <label for="tdSupport">Verilen Destek</label>
+              <input type="text" id="tdSupport" placeholder="Hangi konuda ne destek verildi?">
+            </div>
+            <div class="form-group">
+              <label for="tdResult">Sonuç</label>
+              <input type="text" id="tdResult" placeholder="Örn: Çözüldü, Güncelleme yapıldı, Takipte...">
+            </div>
+            <button id="addTdBtn" class="btn btn-add">➕ Bu Desteği Rapora Ekle</button>
+
+            <!-- Eklenen Liste -->
+            <div id="tdList" class="entries-list"></div>
+          </div>
+        </div>
+
+        <!-- 2. Tamamlanan İşler -->
+        <div class="card question-card">
+          <div class="card-header">
+            <div class="badge">2</div>
+            <div>
+              <h3>Tamamlanan İşler</h3>
+              <p class="card-desc">Bugün bitirdiğiniz işleri girin (Boşsa raporda "Yok" yazar)</p>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="form-group">
+              <label for="compAction">Yapılan İşlem</label>
+              <input type="text" id="compAction" placeholder="Ne tamamlandı?">
+            </div>
+            <div class="form-group">
+              <label for="compCustomer">İlgili Müşteri / Firma</label>
+              <input type="text" id="compCustomer" placeholder="Hangi firma veya birim?">
+            </div>
+            <button id="addCompBtn" class="btn btn-add">➕ Bu İşi Rapora Ekle</button>
+
+            <!-- Eklenen Liste -->
+            <div id="compList" class="entries-list"></div>
+          </div>
+        </div>
+
+        <!-- 3. Bekleyen / Sarkan İşler -->
+        <div class="card question-card">
+          <div class="card-header">
+            <div class="badge">3</div>
+            <div>
+              <h3>Bekleyen / Sarkan İşler</h3>
+              <p class="card-desc">Devam eden veya geciken süreçler (Boşsa raporda "Yok" yazar)</p>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="form-group">
+              <label for="pendAction">Yapılacak İşlem</label>
+              <input type="text" id="pendAction" placeholder="Hangi işlem bekliyor?">
+            </div>
+            <div class="form-group">
+              <label for="pendStatus">Mevcut Durum</label>
+              <input type="text" id="pendStatus" placeholder="Şu an ne aşamada?">
+            </div>
+            <div class="form-group">
+              <label for="pendReason">Bekleme / Gecikme Nedeni</label>
+              <input type="text" id="pendReason" placeholder="Neden bekliyor? (Müşteri dönüşü vb.)">
+            </div>
+            <button id="addPendBtn" class="btn btn-add">➕ Bu Bekleyen İşi Ekle</button>
+
+            <!-- Eklenen Liste -->
+            <div id="pendList" class="entries-list"></div>
+          </div>
+        </div>
+
+        <!-- 4. Genel Değerlendirme -->
+        <div class="card question-card">
+          <div class="card-header">
+            <div class="badge">4</div>
+            <div>
+              <h3>Genel Değerlendirme (İsteğe Bağlı)</h3>
+              <p class="card-desc">Günün genel özeti, karşılaşılan sorunlar veya öneriler</p>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="form-group">
+              <textarea id="generalEval" rows="3" placeholder="Gün içerisindeki genel değerlendirme veya sorun varsa yazın... (Boş bırakılırsa raporda 'Yok' yazılır)"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5. Ek Not -->
+        <div class="card question-card">
+          <div class="card-header">
+            <div class="badge">5</div>
+            <div>
+              <h3>Ek Not (İsteğe Bağlı)</h3>
+              <p class="card-desc">Belirtmek istediğiniz ilave bir durum</p>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="form-group">
+              <textarea id="extraNote" rows="2" placeholder="Varsa eklemek istediğiniz not... (Boşsa 'Yok' yazılır)"></textarea>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SAĞ TARAF: CANLI ÇIKTI VE KOPYALAMA ALANI -->
+      <aside class="preview-section" id="previewSection">
+        <div class="card preview-card">
+          <div class="preview-header">
+            <div>
+              <div class="preview-title-badge">
+                <span class="pulse-dot"></span>
+                <h3>Canlı Rapor Çıktısı</h3>
+              </div>
+              <p class="preview-subtitle">Girdiğiniz bilgilere göre anında şekillenir</p>
+            </div>
+            <button id="copyBtn" class="btn btn-primary btn-copy" title="Tek tıkla tüm metni kopyala">
+              <span id="copyIcon">📋</span>
+              <span id="copyText">Raporu Kopyala</span>
+            </button>
+          </div>
+          <div class="preview-container">
+            <textarea id="reportOutput" readonly spellcheck="false"></textarea>
+          </div>
+          <div class="preview-footer">
+            <div class="tip-box">
+              <span class="tip-icon">💡</span>
+              <div class="tip-text">
+                <strong>Hızlı Kopyalama:</strong> Butona tıkladığınızda tüm metin panoya kopyalanır. Discord, WhatsApp veya mail alanına doğrudan <code>Ctrl + V</code> ile yapıştırabilirsiniz.
+              </div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Mobil Hızlı Kopyala Sabit Çubuğu (Küçük ekranlar için ekstra pratik) -->
+  <div class="mobile-floating-bar">
+    <button id="mobileCopyBtn" class="btn btn-primary">
+      <span>📋</span> Raporu Kopyala
+    </button>
+  </div>
+
+  <div id="toast" class="toast">Kopyalandı! ✓</div>
+
+  <script src="app.js"></script>
+</body>
+</html>
